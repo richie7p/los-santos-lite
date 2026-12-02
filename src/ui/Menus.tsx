@@ -166,15 +166,20 @@ function ControlsList({ touch }: { touch?: boolean }) {
 
 export function PauseMenu({ game }: { game: Game }) {
   const [tab, setTab] = useState<'main' | 'settings' | 'controls' | 'stats'>('main');
+  const openedAt = useRef(performance.now());
   const settings = useHud((s) => s.settings);
   const stats = useHud((s) => s.stats);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Escape' && tab !== 'main') setTab('main');
+      if (e.code !== 'Escape' || e.repeat) return;
+      // Esc backs out of a sub-page, or closes the pause menu from the main page. The Esc that
+      // released the mouse can arrive after the menu opened: ignore it, or the menu would close at once.
+      if (tab !== 'main') setTab('main');
+      else if (performance.now() - openedAt.current > 400) game.resume();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [tab]);
+  }, [tab, game]);
   return (
     <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/60 backdrop-blur-sm">
       <div className={`max-h-[94vh] w-[min(520px,92vw)] overflow-y-auto rounded-2xl border border-white/10 bg-[#0e131c]/95 p-6 short:p-4 shadow-2xl`}>

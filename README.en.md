@@ -13,7 +13,7 @@ No install, no login, no external assets. Every model, texture, sound effect and
 ### Graphics
 - **Day/night cycle and weather**: physical sky, sun/moon lighting with real-time shadows, stars, lit windows, street lamps and neon billboards at night. Random rain makes roads wet and reflective and the sky overcast; storms bring lightning and thunder, and wet roads reduce grip.
 - **Detailed regions**: downtown storefronts with signs and awnings (lit at night), bus stops, hydrants, bins, planters and manholes; hedges, mailboxes and backyard pools in the suburbs; smoking chimneys, storage tanks and pallets in the industrial district; a freight train, floodlights, forklifts and tugboats at the harbour; lifeguard towers, volleyball nets, sunbeds and food kiosks on the beach; conifer forests, boulders, campfires and a lookout tower in the mountains and by the lake; mesas, a trailer park, windpumps and telegraph lines in the desert; boardwalks, porches, a church and a neon motel sign in Dustwater; fences, jet bridges, baggage carts, a fuel truck, a windsock and a spinning radar at the airport; power pylons and guardrails along the highway, and farmland with silos in the west.
-- **Post-processing**: bloom, ACES tone mapping, colour grading, vignette, SMAA and GTAO ambient occlusion (high quality). Taking damage or using slow motion adds chromatic aberration and desaturation.
+- **Post-processing**: bloom, ACES tone mapping, colour grading, vignette, MSAA/SMAA anti-aliasing and GTAO ambient occlusion (high quality). Taking damage or using slow motion adds chromatic aberration and desaturation.
 - **Sky and water**: a drifting cloud layer (tinted at sunset, heavier in rain) and a sun lens flare; sea and lake water shade from turquoise shallows to deep blue, with foam along the shore.
 - **Surface detail**: building facades have normal-mapped, recessed windows; wind-swept grass grows on lawns and fields near the camera; cars have licence plates, door seams and spoked rims; characters have sculpted bodies (male and female builds of varying height and weight), faces, fingers and shoe soles, with jackets, short sleeves, shorts, skirts, caps, sunglasses, watches, backpacks, chains and beards; buildings have floor ledges, cornices, 3D balconies, rooftop machinery, satellite dishes and glowing crowns at night, houses have chimneys, porches, garage doors and solar panels, and downtown streets are lined with trees.
 - **A roughly 4 × 4 km island**: the 8×8-block city of Port Solara (downtown, residential, industrial and seaside districts, harbour and beach) surrounded by snow-capped northern mountains with a relay tower, a lake in the forest, a western desert with the town of Dustwater, and an international airport, all linked by a ring highway. Building facades are procedurally painted and light up at night.
@@ -76,6 +76,8 @@ npm run dev
 ```
 
 Open <http://localhost:8080>. Run `npm test` for the automated tests; `npm run build` type-checks, tests and bundles into `dist/`. A desktop browser with mouse and keyboard works best. If the game stutters, lower the graphics quality in the pause menu.
+
+Pushing to `main` deploys to GitHub Pages through GitHub Actions, and every pull request is type-checked, tested and built. Before the first deployment, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**; otherwise the deployment fails at the "Setup Pages" step.
 
 ## License
 

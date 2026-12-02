@@ -1,6 +1,6 @@
 /** Pedestrians and NPC behaviour: wandering, crossing streets, fleeing, fighting. */
 import * as THREE from 'three';
-import { angleDiff, clamp, damp, lerpAngle, pick, rand } from '../core/math';
+import { clamp, damp, lerpAngle, rand } from '../core/math';
 import { WEAPONS } from '../data';
 import { Actor } from '../entities/actor';
 import { randomOutfit } from '../entities/character';

@@ -5,37 +5,6 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { WeaponId } from '../data';
 import { bodyMat, buildBody, type BodyGeometry } from './characterMesh';
 
-// ---- faces: eyes, brows, nose and mouth merged into one vertex-coloured mesh
-const faceMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 });
-const faceCache = new Map<string, THREE.BufferGeometry>();
-function faceGeometry(skin: number, hair: number) {
-  const key = `${skin}_${hair}`;
-  let g = faceCache.get(key);
-  if (g) return g;
-  const col = (geo: THREE.BufferGeometry, c: number) => {
-    const color = new THREE.Color(c);
-    const n = geo.attributes.position.count;
-    const arr = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) color.toArray(arr, i * 3);
-    geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
-    geo.deleteAttribute('uv');
-    return geo.index ? geo.toNonIndexed() : geo;
-  };
-  const nose = new THREE.Color(skin).multiplyScalar(0.9).getHex();
-  const lips = new THREE.Color(skin).lerp(new THREE.Color(0x9b4a3c), 0.45).getHex();
-  const parts: THREE.BufferGeometry[] = [];
-  for (const sx of [-1, 1]) {
-    parts.push(col(new THREE.SphereGeometry(0.019, 8, 6).scale(1.2, 0.85, 0.6).translate(sx * 0.04, 0.022, 0.1), 0xf4f1ec));
-    parts.push(col(new THREE.SphereGeometry(0.011, 6, 5).translate(sx * 0.04, 0.022, 0.111), 0x2a1d14));
-    parts.push(col(new THREE.BoxGeometry(0.036, 0.008, 0.01).rotateZ(sx * -0.12).translate(sx * 0.04, 0.05, 0.106), hair));
-  }
-  parts.push(col(new THREE.ConeGeometry(0.014, 0.04, 6).rotateX(-Math.PI / 2 + 0.25).translate(0, -0.005, 0.12), nose));
-  parts.push(col(new THREE.BoxGeometry(0.036, 0.008, 0.01).translate(0, -0.045, 0.106), lips));
-  g = mergeGeometries(parts)!;
-  faceCache.set(key, g);
-  return g;
-}
-
 export interface Outfit {
   skin: number;
   shirt: number;
@@ -62,40 +31,6 @@ export interface Outfit {
   backpack?: number;
   badge?: boolean;
 }
-
-const matCache = new Map<string, THREE.MeshStandardMaterial>();
-function mat(color: number, rough = 0.8, metal = 0) {
-  const k = `${color}_${rough}_${metal}`;
-  let m = matCache.get(k);
-  if (!m) {
-    m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
-    matCache.set(k, m);
-  }
-  return m;
-}
-
-const G = {
-  torso: new THREE.CapsuleGeometry(0.16, 0.3, 4, 10),
-  pelvis: new THREE.CapsuleGeometry(0.14, 0.08, 4, 10),
-  head: new THREE.SphereGeometry(0.115, 14, 12),
-  neck: new THREE.CylinderGeometry(0.05, 0.06, 0.1, 8),
-  upperArm: new THREE.CapsuleGeometry(0.052, 0.2, 3, 8).translate(0, -0.13, 0),
-  foreArm: new THREE.CapsuleGeometry(0.046, 0.19, 3, 8).translate(0, -0.12, 0),
-  hand: new THREE.SphereGeometry(0.05, 8, 6).scale(1, 1.25, 0.7),
-  thigh: new THREE.CapsuleGeometry(0.078, 0.3, 3, 8).translate(0, -0.2, 0),
-  shin: new THREE.CapsuleGeometry(0.062, 0.3, 3, 8).translate(0, -0.2, 0),
-  foot: new THREE.BoxGeometry(0.1, 0.07, 0.24).translate(0, -0.035, 0.05),
-  hairShort: new THREE.SphereGeometry(0.122, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.55),
-  hairLong: new THREE.SphereGeometry(0.128, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.75).scale(1, 1.15, 1.05),
-  capTop: new THREE.SphereGeometry(0.125, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.5),
-  capBrim: new THREE.CylinderGeometry(0.11, 0.11, 0.015, 12, 1, false, -Math.PI / 2, Math.PI).translate(0, 0, 0.06),
-  bun: new THREE.SphereGeometry(0.06, 8, 6),
-  vest: new THREE.BoxGeometry(0.38, 0.38, 0.26),
-  collar: new THREE.TorusGeometry(0.1, 0.03, 6, 12),
-  eye: new THREE.SphereGeometry(0.014, 6, 4),
-  bandana: new THREE.CylinderGeometry(0.12, 0.125, 0.06, 12),
-  front: new THREE.PlaneGeometry(0.12, 0.38),
-};
 
 // weapon geometries
 const W = {

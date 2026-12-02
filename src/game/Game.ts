@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { StaticWorld } from './core/collision';
 import { Input } from './core/input';
-import { angleDiff, clamp, damp, lerp, lerpAngle, pick, rand } from './core/math';
+import { clamp, damp, lerp, lerpAngle, rand } from './core/math';
 import { POIS, RACES, TAPES, poi } from './content';
 import { WEAPONS, WEAPON_ORDER, kmh, type VehicleType, type WeaponId } from './data';
 import { Actor, type Team } from './entities/actor';
@@ -129,7 +129,6 @@ export class Game {
   private fpsN = 0;
   private fps = 0;
   private headlight: THREE.SpotLight;
-  private radioOn = false;
   private exitT = 0;
   private witnessT = 0;
   private lastDistrict = '';
@@ -235,6 +234,7 @@ export class Game {
     this.applyQuality(s.quality);
     this.onResize();
     window.addEventListener('resize', this.onResize);
+    document.addEventListener('visibilitychange', this.onVisibility);
     if ('ResizeObserver' in window) {
       this.resizeObs = new ResizeObserver(() => this.onResize());
       this.resizeObs.observe(this.container);
@@ -389,6 +389,8 @@ export class Game {
 
   resume() {
     if (this.phase === 'dead') return;
+    // the key that closed the menu (M, E, Esc) must not also act in the game on the next frame
+    this.input.endFrame();
     this.setPhase('playing');
     this.input.requestLock();
     this.audio.init();
@@ -398,6 +400,7 @@ export class Game {
     this.disposed = true;
     cancelAnimationFrame(this.animId);
     window.removeEventListener('resize', this.onResize);
+    document.removeEventListener('visibilitychange', this.onVisibility);
     this.resizeObs?.disconnect();
     this.input.dispose();
     this.audio.dispose();
@@ -418,6 +421,14 @@ export class Game {
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }
+
+  /** Tab switched or app sent to the background: mute and pause (phones keep no pointer lock to lose). */
+  private onVisibility = () => {
+    if (document.hidden) {
+      this.audio.suspend();
+      if (this.phase === 'playing') this.setPhase('paused');
+    } else this.audio.resume();
+  };
 
   private onResize = () => {
     const w = Math.max(1, this.container.clientWidth || window.innerWidth);
@@ -862,7 +873,6 @@ export class Game {
     this.audio.ui('open');
     if (v.spec.flying) this.toast(this.input.touch ? '直升機：上升／下降按鈕控制高度，搖桿前後傾斜與轉向' : '直升機：空白鍵上升、Shift 下降、W/S 前進後退、A/D 轉向', 'info');
     this.hud({ vehicleName: v.spec.name });
-    this.radioOn = true;
     this.audio.setRadio(this.audio.stationName !== '關閉電台');
     this.hud({ radio: this.audio.stationName });
   }
@@ -1221,7 +1231,7 @@ export class Game {
     this.hipFireT -= dt;
 
     if (p.vehicle) {
-      this.updateDriving(dt);
+      this.updateDriving();
       return;
     }
     // on foot
@@ -1342,7 +1352,7 @@ export class Game {
     return s;
   }
 
-  private updateDriving(dt: number) {
+  private updateDriving() {
     const p = this.player;
     const v = p.vehicle!;
     const inp = this.input;
