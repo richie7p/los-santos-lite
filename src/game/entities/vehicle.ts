@@ -1,5 +1,4 @@
 /** Arcade vehicle physics: bicycle-model steering, tyre grip, drifting, jumps, damage. */
-import * as THREE from 'three';
 import { clamp, damp, lerp, rand } from '../core/math';
 import type { StaticWorld } from '../core/collision';
 import { type VehicleSpec, type VehicleType, VEHICLES } from '../data';

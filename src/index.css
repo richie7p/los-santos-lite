@@ -26,6 +26,10 @@
     background: #0b0f17;
     font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
   }
+  /* the visible viewport on phones (Safari's toolbars would otherwise cover the bottom HUD) */
+  #root {
+    height: 100dvh;
+  }
   button {
     cursor: pointer;
   }

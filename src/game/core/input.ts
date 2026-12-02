@@ -109,7 +109,6 @@ export class Input {
   /** Set by the game each frame: triggers drive the car instead of shooting. */
   vehicleMode = false;
   private padPrev: boolean[] = [];
-  private padKeys = new Set<string>();
 
   /**
    * Standard-mapping gamepad (Xbox / PlayStation layout):
@@ -174,7 +173,6 @@ export class Input {
       if (now && !this.padPrev[i]) this.wheel += dir;
       this.padPrev[i] = now;
     }
-    void this.padKeys;
   }
 
   /** Simulate a key from an on-screen button. */

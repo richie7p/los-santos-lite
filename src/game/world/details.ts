@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { RoomKind, addInteriors } from '../render/interiors';
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { StaticWorld } from '../core/collision';
-import { rng, smoothstep } from '../core/math';
+import { rng } from '../core/math';
 import {
   AIRPORT,
   BLOCKS,
@@ -26,7 +26,6 @@ import {
   VILLAS,
   biomeAt,
   buildingBase,
-  groundHeight,
   nearestCountryRoad,
   sidewalkPointOnBlock,
   terrainHeight,

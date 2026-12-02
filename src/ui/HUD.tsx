@@ -68,6 +68,8 @@ function TopRight() {
   return (
     <div className="absolute right-4 top-4 flex flex-col items-end gap-1.5 select-none">
       <div className="flex items-center gap-1">
+        {/* phones: the clock moves up next to the stars, clear of the action buttons */}
+        {TOUCH && <div className="mr-2 font-display text-[15px] text-white/85 tabular-nums drop-shadow">{clock}</div>}
         {[1, 2, 3, 4, 5].map((i) => (
           <svg key={i} viewBox="0 0 24 24" className={`w-6 h-6 ${i <= heat ? (searching ? 'animate-pulse' : '') : 'opacity-25'}`}>
             <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z" fill={i <= heat ? (searching ? '#93c5fd' : '#f8fafc') : 'none'} stroke="#f8fafc" strokeWidth="1.6" />
@@ -81,7 +83,7 @@ function TopRight() {
           {fmt(Math.abs(delta))}
         </div>
       )}
-      <div className="font-display text-lg text-white/85 tabular-nums drop-shadow">{clock}</div>
+      {!TOUCH && <div className="font-display text-lg text-white/85 tabular-nums drop-shadow">{clock}</div>}
     </div>
   );
 }
@@ -92,8 +94,10 @@ function WeaponPanel() {
   const reserve = useHud((s) => s.reserve);
   const reloading = useHud((s) => s.reloading);
   const spec = WEAPONS[weapon];
+  // phones: the weapon name sits on the 武器 button and the ammo above the fire button
+  if (TOUCH) return null;
   return (
-    <div className={`absolute select-none ${TOUCH ? 'left-1/2 top-12 -translate-x-1/2 scale-[0.8] origin-top text-center' : 'right-4 top-[150px] text-right'}`}>
+    <div className="absolute right-4 top-[150px] select-none text-right">
       <div className="inline-flex items-center gap-3 rounded-xl bg-black/45 backdrop-blur-sm border border-white/10 px-4 py-2">
         <div>
           <div className="text-[11px] tracking-widest text-white/50">WEAPON</div>
@@ -160,9 +164,12 @@ function Toasts() {
 function Subtitle() {
   const sub = useHud((s) => s.subtitle);
   const prompt = useHud((s) => s.prompt);
+  const inVehicle = useHud((s) => s.inVehicle);
+  // phones: low in the free strip between the minimap and the action buttons (above the speedometer when driving)
+  const pos = TOUCH ? `${inVehicle ? 'bottom-[92px]' : 'bottom-[max(10px,env(safe-area-inset-bottom))]'} w-[min(420px,52vw)]` : 'bottom-[86px] w-[min(760px,92vw)]';
   return (
-    <div className={`absolute left-1/2 -translate-x-1/2 ${TOUCH ? 'bottom-[150px] w-[min(520px,60vw)]' : 'bottom-[86px] w-[min(760px,92vw)]'} flex flex-col items-center gap-2 select-none pointer-events-none`}>
-      {sub && <div className="text-center text-[17px] font-bold text-white leading-relaxed [text-shadow:0_2px_4px_#000,0_0_12px_rgba(0,0,0,0.8)]">{sub}</div>}
+    <div className={`absolute left-1/2 -translate-x-1/2 ${pos} flex flex-col items-center gap-1.5 select-none pointer-events-none`}>
+      {sub && <div className={`text-center font-bold text-white leading-relaxed [text-shadow:0_2px_4px_#000,0_0_12px_rgba(0,0,0,0.8)] ${TOUCH ? 'text-[14px]' : 'text-[17px]'}`}>{sub}</div>}
       {prompt && (
         <div className="rounded-lg bg-black/65 border border-white/15 px-3 py-1.5 text-[14px] font-semibold text-white">
           <Rich text={prompt} />
@@ -176,7 +183,7 @@ function BigMessage() {
   const big = useHud((s) => s.big);
   if (!big) return null;
   return (
-    <div key={big.id} className={`big-in absolute inset-x-0 ${TOUCH ? 'top-[22%] scale-75 origin-top' : 'top-[24%]'} flex flex-col items-center select-none pointer-events-none`}>
+    <div key={big.id} className={`big-in absolute inset-x-0 ${TOUCH ? 'top-[11%] scale-[0.7] origin-top' : 'top-[22%]'} flex flex-col items-center select-none pointer-events-none`}>
       <div className="font-display text-[clamp(36px,6vw,72px)] font-black tracking-wide [text-shadow:0_4px_18px_rgba(0,0,0,0.85)]" style={{ color: big.color ?? '#fff' }}>
         {big.title}
       </div>

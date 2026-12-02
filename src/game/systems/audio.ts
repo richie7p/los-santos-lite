@@ -149,6 +149,14 @@ export class AudioEngine {
     return s;
   }
 
+  /** Silence everything while the page is in the background (engine hum, radio, sirens). */
+  suspend() {
+    if (this.ctx && this.ctx.state === 'running') void this.ctx.suspend();
+  }
+  resume() {
+    if (this.ctx && this.ctx.state === 'suspended') void this.ctx.resume();
+  }
+
   setVolume(v: number) {
     this.volume = v;
     if (this.master) this.master.gain.value = v;

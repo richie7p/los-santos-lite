@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Game } from '../game/Game';
 import { useHud } from '../game/state';
+import { WEAPONS } from '../game/data';
 
 const STICK_R = 56;
 const LOOK_GAIN = 1.35;
@@ -12,6 +13,9 @@ export function TouchControls({ game }: { game: Game }) {
   const inp = game.input;
   const inVehicle = useHud((s) => s.inVehicle);
   const weapon = useHud((s) => s.weapon);
+  const mag = useHud((s) => s.mag);
+  const reserve = useHud((s) => s.reserve);
+  const reloading = useHud((s) => s.reloading);
   const prompt = useHud((s) => s.prompt);
   const flying = useHud((s) => s.altitude !== null);
   const [stick, setStick] = useState<{ ox: number; oy: number; x: number; y: number } | null>(null);
@@ -145,7 +149,7 @@ export function TouchControls({ game }: { game: Game }) {
         <div className="flex gap-2">
           <Btn label="專注" sub="Q" small {...tap(press('KeyQ'))} />
           <Btn label="換彈" sub="R" small {...tap(press('KeyR'))} />
-          <Btn label="武器" sub="切換" small {...tap(() => game.cycleWeapon(1))} />
+          <Btn label={WEAPONS[weapon].short} sub="切換武器" small {...tap(() => game.cycleWeapon(1))} />
           {prompt && <Btn label="互動" sub="E" small accent {...tap(press('KeyE'))} />}
         </div>
         <div className="flex items-end gap-2">
@@ -167,6 +171,11 @@ export function TouchControls({ game }: { game: Game }) {
           <div className="flex flex-col items-center gap-2">
             {flying && <Btn label="下降" sub="" {...hold('ShiftLeft')} />}
             <Btn label={flying ? '上升' : inVehicle ? '手煞車' : '跳躍'} sub="" {...hold('Space')} />
+            {canShoot && weapon !== 'fist' && (
+              <div className="pointer-events-none -mb-1 rounded-full bg-black/55 px-2.5 py-0.5 font-display text-[13px] font-bold tabular-nums text-white">
+                {reloading ? <span className="text-amber-300">裝填中</span> : <><span className={mag === 0 ? 'text-red-400' : ''}>{mag}</span><span className="text-white/55"> / {reserve}</span></>}
+              </div>
+            )}
             {canShoot ? (
               <button
                 {...fire}

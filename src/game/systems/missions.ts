@@ -1,6 +1,6 @@
 /** Story missions, side activities, pickups, shops and map markers. */
 import * as THREE from 'three';
-import { clamp, pick, rand, randInt } from '../core/math';
+import { clamp, rand, randInt } from '../core/math';
 import { POIS, RACES, TAPES, WEAPON_PICKUPS, poi, type RaceDef } from '../content';
 import { WEAPONS, type WeaponId } from '../data';
 import type { Actor } from '../entities/actor';
@@ -1014,7 +1014,8 @@ function buildStory(g: Game, m: Missions): MissionDef[] {
           {
             obj: '追上並破壞【運鈔裝甲車】',
             enter: () => {
-              truck = g.spawnTrafficVehicle('armored', 120, 220) ?? g.spawnVehicle('armored', 180, -90, Math.PI / 2);
+              // close enough to see, but the player usually still has to grab a car
+              truck = g.spawnTrafficVehicle('armored', 60, 140, g.player.x, g.player.z) ?? g.spawnVehicle('armored', 180, -90, Math.PI / 2);
               truck.tag = 'mission';
               truck.blip = 'target';
               truck.damageScale = 0.7;
@@ -1025,6 +1026,7 @@ function buildStory(g: Game, m: Missions): MissionDef[] {
                 truck.crew = 'enemy';
               }
               run.vehicles.push(truck);
+              g.setSubtitle('老韓（電話）：「運鈔車就在附近，找台車追上去！」', 4);
             },
             update: () => {
               if (!truck) return;
@@ -1046,8 +1048,8 @@ function buildStory(g: Game, m: Missions): MissionDef[] {
                 g.police.addHeat(3, '襲擊運鈔車');
                 return 'next';
               }
-              // escape when far
-              if (Math.hypot(truck.x - g.focus.x, truck.z - g.focus.z) > 280) return { fail: '運鈔車跑掉了' };
+              // it only gets away once the player had time to find a car
+              if (run.stepT > 30 && Math.hypot(truck.x - g.player.x, truck.z - g.player.z) > 360) return { fail: '運鈔車跑掉了' };
             },
           },
           killAllStep(g, '解決押運警衛', () => guards),
@@ -1071,8 +1073,8 @@ function buildStory(g: Game, m: Missions): MissionDef[] {
     },
     {
       id: 'm6',
-      title: '最終章 · 太陽海岸大劫案',
-      brief: '紫蛇幫的全部身家都存在太陽海岸聯合銀行。最後一票。',
+      title: '第六章 · 太陽海岸大劫案',
+      brief: '紫蛇幫的全部身家都存在太陽海岸聯合銀行。幹完這一票，他們就元氣大傷。',
       reward: 50000,
       start: () => ({ x: gar.x - 2, z: gar.z + 4 }),
       steps: (run) => {
@@ -1298,7 +1300,7 @@ function buildStory(g: Game, m: Missions): MissionDef[] {
                 g.setSubtitle('白蟒：「好啊，那就在這裡做個了斷！」', 3);
                 return 'next';
               }
-              if (run.stepT > 2 && Math.hypot(t.x - g.player.x, t.z - g.player.z) > 450) return { fail: '白蟒逃走了' };
+              if (run.stepT > 8 && Math.hypot(t.x - g.player.x, t.z - g.player.z) > 450) return { fail: '白蟒逃走了' };
             },
           },
           {
